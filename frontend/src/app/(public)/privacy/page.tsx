@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/features/marketing/seo";
 import { LegalDocument } from "@/features/marketing/LegalDocument";
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  alternates: { canonical: "/privacy" },
-};
+export const metadata = publicPageMetadata(
+  "/privacy",
+  "Privacy Policy",
+  "Learn how CodeSprint handles account details, programming submissions, practice activity and support messages during Free Beta.",
+);
 export default function Page() {
   return (
     <LegalDocument

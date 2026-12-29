@@ -107,7 +107,7 @@ export class AuthService {
     );
 
     // Generate access token
-    const accessToken = await this.generateAccessToken(user);
+    const accessToken = await this.generateAccessToken(user, session.uuid);
 
     // Store session ID and refresh token in cookie
     this.setSessionCookie(res, session.uuid, refreshToken);
@@ -126,12 +126,10 @@ export class AuthService {
   async logout(req: Request, res: Response): Promise<{ message: string }> {
     this.logger.info(`Logout attempt`, AuthService.name);
 
-    const sessionId = this.getSessionIdFromCookie(req);
-
-    if (sessionId) {
-      // Get session to find user
-      const session = await this.sessionService.getSessionById(sessionId);
-      if (session) {
+    const { sessionId, refreshToken } = this.getSessionDataFromCookie(req);
+    if (sessionId && refreshToken) {
+      const session = await this.sessionService.validateSession(sessionId, refreshToken);
+      if (session && session.userId === (req.user as { uuid?: string })?.uuid) {
         await this.sessionService.revokeSession(sessionId);
         await this.securityLogService.logLogout(session.userId, sessionId, req);
       }
@@ -208,7 +206,7 @@ export class AuthService {
     }
 
     // Generate new access token
-    const accessToken = await this.generateAccessToken(user);
+    const accessToken = await this.generateAccessToken(user, sessionId);
 
     // Update cookie with new refresh token
     this.setSessionCookie(res, sessionId, rotated.refreshToken);
@@ -243,6 +241,8 @@ export class AuthService {
       this.logger.info(`OAuth user created: ${user.email}`, AuthService.name);
     }
 
+    // Do not let an OAuth redirect activate a pre-registered unverified account.
+    if (!user.isVerified) throw new UnauthorizedException('Verify your existing account first');
     // Check account status
     this.validateAccountStatus(user, req);
 
@@ -253,7 +253,7 @@ export class AuthService {
     );
 
     // Generate access token
-    const accessToken = await this.generateAccessToken(user);
+    const accessToken = await this.generateAccessToken(user, session.uuid);
 
     // Log OAuth login
     await this.securityLogService.logOAuthLogin(
@@ -289,13 +289,15 @@ export class AuthService {
           `user not found: ${payload.userUuid}`,
         );
 
-      // Update user verification status
-      user.isVerified = true;
-      user.status = AccountStatus.ACTIVE;
-      await this.userRepository.update(user.uuid, {
-        isVerified: true,
-        status: AccountStatus.ACTIVE,
-      });
+      // An email-verification link must never reactivate a suspended/deleted account.
+      if (user.status === AccountStatus.ACTIVE && user.isVerified) {
+        return { message: 'Email verified successfully' };
+      }
+      const result = await this.userRepository.update(
+        { uuid: user.uuid, status: AccountStatus.UNVERIFIED },
+        { isVerified: true, status: AccountStatus.ACTIVE },
+      );
+      if (!result.affected) throw new BadRequestException('Account cannot be verified');
 
       this.logger.info(
         `Email verified for user: ${user.email}`,
@@ -524,11 +526,11 @@ export class AuthService {
   /**
    * Get current user info.
    */
-  async getCurrentUser(userId: string): Promise<AuthTokenDto> {
+  async getCurrentUser(userId: string, sessionId: string): Promise<AuthTokenDto> {
     const user = await this.userRepository.findOneBy({ uuid: userId });
     if (!user) throw new NotFoundException('User not found');
 
-    const accessToken = await this.generateAccessToken(user);
+    const accessToken = await this.generateAccessToken(user, sessionId);
     return AuthTokenDto.toDto({ accessToken }, user);
   }
 
@@ -557,11 +559,12 @@ export class AuthService {
   /**
    * Generate access token for user.
    */
-  private async generateAccessToken(user: User): Promise<string> {
+  private async generateAccessToken(user: User, sessionId: string): Promise<string> {
     const tokens = await this.jwtTokenService.generateTokens(
       user.uuid,
       user.email,
       user.role,
+      sessionId,
     );
     return tokens.accessToken;
   }

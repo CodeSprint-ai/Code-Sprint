@@ -28,8 +28,9 @@ export function Provider({ children }: Props) {
         >
           <AuthInitializer>
             <Suspense fallback={null}>
-              <OAuthInitializer>{children}</OAuthInitializer>
+              <OAuthInitializer />
             </Suspense>
+            <Suspense fallback={null}>{children}</Suspense>
           </AuthInitializer>
           <Toaster />
         </NextThemesProvider>

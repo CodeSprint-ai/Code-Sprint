@@ -1,4 +1,4 @@
-import { IsOptional, IsInt, Min, IsEnum, IsString, IsDateString } from 'class-validator';
+import { IsOptional, IsInt, Min, Max, MaxLength, IsUUID, IsEnum, IsString, IsDateString } from 'class-validator';
 import { Type } from 'class-transformer';
 import { SubmissionStatus } from '../enum/SubmissionStatus';
 
@@ -13,6 +13,7 @@ export class GetSubmissionsQueryDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(100)
   pageSize?: number = 10;
 
   @IsOptional()
@@ -21,10 +22,11 @@ export class GetSubmissionsQueryDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(255)
   search?: string;
 
   @IsOptional()
-  @IsString()
+  @IsUUID()
   userId?: string;
 
   @IsOptional()

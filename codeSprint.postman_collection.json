@@ -18,7 +18,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhNmY4MWFmOC1kZjM0LTQzYzQtOWNiNS1hYTY2MjQwZjZjMzMiLCJlbWFpbCI6Im1vaW5AZ21haWwuY29tIiwiaWF0IjoxNzU3MjU4MjU0LCJleHAiOjE3NTcyNTkxNTR9.HOstdZ8keNCpOzVno23uUcxM5BSU6iurx6a7tgHwC5g",
+									"value": "{{access_token}}",
 									"type": "string"
 								}
 							]
@@ -57,7 +57,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhNmY4MWFmOC1kZjM0LTQzYzQtOWNiNS1hYTY2MjQwZjZjMzMiLCJlbWFpbCI6Im1vaW5AZ21haWwuY29tIiwiaWF0IjoxNzU3MjU4MjU0LCJleHAiOjE3NTcyNTkxNTR9.HOstdZ8keNCpOzVno23uUcxM5BSU6iurx6a7tgHwC5g",
+									"value": "{{access_token}}",
 									"type": "string"
 								}
 							]
@@ -91,7 +91,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhNmY4MWFmOC1kZjM0LTQzYzQtOWNiNS1hYTY2MjQwZjZjMzMiLCJlbWFpbCI6Im1vaW5AZ21haWwuY29tIiwiaWF0IjoxNzU3MjU4MjU0LCJleHAiOjE3NTcyNTkxNTR9.HOstdZ8keNCpOzVno23uUcxM5BSU6iurx6a7tgHwC5g",
+									"value": "{{access_token}}",
 									"type": "string"
 								}
 							]
@@ -123,7 +123,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhNmY4MWFmOC1kZjM0LTQzYzQtOWNiNS1hYTY2MjQwZjZjMzMiLCJlbWFpbCI6Im1vaW5AZ21haWwuY29tIiwiaWF0IjoxNzU3MjU5NDQ5LCJleHAiOjE3NTcyNjAzNDl9.s8nvF0O8QNn7O8XzK1ia-jYHKHCpEFZlyi1g21K_vMM",
+									"value": "{{access_token}}",
 									"type": "string"
 								}
 							]
@@ -160,7 +160,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhNmY4MWFmOC1kZjM0LTQzYzQtOWNiNS1hYTY2MjQwZjZjMzMiLCJlbWFpbCI6Im1vaW5AZ21haWwuY29tIiwiaWF0IjoxNzU3MjU5ODk0LCJleHAiOjE3NTcyODUwOTR9.ZLDhSIwplvV6uCnGXr7VGwaRw8y4UNQDfWLOJl_8j1M",
+									"value": "{{access_token}}",
 									"type": "string"
 								}
 							]
@@ -196,7 +196,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"email\":\"moin@gmail.com\",\n    \"password\":\"moin1234\"\n}",
+							"raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"

@@ -301,6 +301,9 @@ export class ProblemService {
       throw new BadRequestException('Problem missing execution configuration');
     }
 
+    const visibleTestCases = problem.testCases.filter(tc => !tc.isHidden);
+    if (!visibleTestCases.length) throw new BadRequestException('No public demo test cases available');
+
     const normalizedLang = normalizeLanguage(language);
     const runner = this.runnerFactory.getRunner(normalizedLang);
     const languageId = LanguageId[normalizedLang];
@@ -311,7 +314,7 @@ export class ProblemService {
 
     const stdinPayload = JSON.stringify({
       executionConfig: problem.executionConfig,
-      tests: problem.testCases.map((tc) => ({
+      tests: visibleTestCases.map((tc) => ({
         input: tc.getInput(),
         expectedOutput: tc.getExpectedOutput(),
       })),
@@ -349,14 +352,17 @@ export class ProblemService {
     try {
       const judgeResults = JSON.parse(stdout.trim());
       
-      const allPassed = judgeResults.every((r: any) => r.ok);
+      if (!Array.isArray(judgeResults) || judgeResults.length !== visibleTestCases.length) {
+        throw new Error('Invalid runner result count');
+      }
+      const allPassed = judgeResults.every((r: any) => r?.ok === true);
       return {
         status: allPassed ? 'success' : 'failed',
         testResults: judgeResults.map((r: any, i: number) => {
-          const isHidden = problem.testCases[i].isHidden;
+          const isHidden = false;
           return {
             passed: r.ok,
-            expected: isHidden ? 'Hidden' : (r.expected ?? problem.testCases[i].getExpectedOutput()),
+            expected: isHidden ? 'Hidden' : visibleTestCases[i].getExpectedOutput(),
             got: isHidden ? 'Hidden' : (r.error ?? r.output),
             isHidden
           };

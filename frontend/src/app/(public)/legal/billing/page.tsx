@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/features/marketing/seo";
 import { LegalDocument } from "@/features/marketing/LegalDocument";
-export const metadata: Metadata = {
-  title: "Planned Billing & Refund Terms",
-  alternates: { canonical: "/legal/billing" },
-};
+export const metadata = publicPageMetadata(
+  "/legal/billing",
+  "Planned Billing & Refund Terms",
+  "Understand the proposed Pro pricing, renewal and refund terms. Paid subscriptions are not active in CodeSprint Free Beta.",
+);
 export default function Page() {
   return (
     <LegalDocument

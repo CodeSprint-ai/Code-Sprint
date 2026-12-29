@@ -58,7 +58,7 @@ export class ProfileController {
 
     @Post('me/avatar')
     @ApiBearerAuth()
-    @UseInterceptors(FileInterceptor('file'))
+    @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 5 * 1024 * 1024, files: 1 } }))
     @ApiOperation({ summary: 'Upload or update profile avatar' })
     @ApiResponse({ status: 200, description: 'Avatar uploaded successfully' })
     @ApiResponse({ status: 400, description: 'Invalid file type or size' })

@@ -1,12 +1,11 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/features/marketing/seo";
 import { PageIntro } from "@/features/marketing/PublicShell";
 import { PricingView } from "@/features/marketing/PricingView";
-export const metadata: Metadata = {
-  title: "Pricing — Free Beta & Pro Waitlist",
-  description:
-    "Start with CodeSprint Free Beta. Explore planned Pro pricing of $5/month or $40/year and join the waitlist without payment.",
-  alternates: { canonical: "/pricing" },
-};
+export const metadata = publicPageMetadata(
+  "/pricing",
+  "Pricing — Free Beta & Pro Waitlist",
+  "Start with CodeSprint Free Beta. Explore planned Pro pricing of $5/month or $40/year and join the waitlist without payment.",
+);
 export default async function PricingPage({
   searchParams,
 }: {

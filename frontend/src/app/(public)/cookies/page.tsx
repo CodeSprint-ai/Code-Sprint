@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/features/marketing/seo";
 import Link from "next/link";
 import { PageIntro, cardClass } from "@/features/marketing/PublicShell";
 import { CookieControls } from "@/features/marketing/CookieControls";
-export const metadata: Metadata = {
-  title: "Cookie Settings",
-  alternates: { canonical: "/cookies" },
-};
+export const metadata = publicPageMetadata(
+  "/cookies",
+  "Cookie Settings",
+  "Understand the essential cookies and browser storage used by CodeSprint and manage local preferences.",
+);
 export default function CookiesPage() {
   return (
     <>

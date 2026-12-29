@@ -66,7 +66,7 @@ export class UserService {
     this.logger.debug(`Validating user: ${email}`, UserService.name);
 
     const user = await this.userRepository.findOneBy({ email });
-    if (!user || !(await bcrypt.compare(password, <string>user.password))) {
+    if (!user?.password || !(await bcrypt.compare(password, user.password))) {
       this.logger.warn(`Invalid credentials for: ${email}`, UserService.name);
       throw new UnauthorizedException();
     }

@@ -1,4 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { OAuthStateStore } from './oauth-state.store';
+import { isEmail } from 'class-validator';
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy, Profile } from 'passport-google-oauth20';
 import { Request } from 'express';
@@ -20,6 +22,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
             callbackURL: `${configService.get<string>('BASE_URL')}/auth/google/callback`,
             scope: ['email', 'profile'],
             passReqToCallback: true,
+            store: new OAuthStateStore('google'),
         });
     }
 
@@ -28,15 +31,11 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
         accessToken: string,
         refreshToken: string,
         profile: Profile,
-        done: Function,
     ): Promise<any> {
-        const user = {
-            email: profile.emails?.[0]?.value,
-            name: profile.displayName,
-            provider: 'google',
-            googleId: profile.id,
-        };
-
-        done(null, user);
+        const email = profile.emails?.[0] as { value: string; verified?: boolean } | undefined;
+        if (!email || email.verified !== true || !isEmail(email.value)) {
+            throw new UnauthorizedException('A verified email is required');
+        }
+        return { email: email.value, name: profile.displayName, provider: 'google' };
     }
 }

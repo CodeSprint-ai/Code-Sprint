@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/features/marketing/seo";
 import Link from "next/link";
 import { PageIntro, cardClass } from "@/features/marketing/PublicShell";
-export const metadata: Metadata = {
-  title: "Legal & Policies",
-  alternates: { canonical: "/legal" },
-};
+export const metadata = publicPageMetadata(
+  "/legal",
+  "Legal & Policies",
+  "Read CodeSprint’s privacy, terms of service, cookie settings, and proposed billing policies for its Free Beta.",
+);
 export default function LegalPage() {
   return (
     <>

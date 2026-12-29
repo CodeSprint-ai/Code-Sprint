@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/features/marketing/seo";
 import Link from "next/link";
 import {
   PageIntro,
@@ -6,10 +6,11 @@ import {
   primaryClass,
 } from "@/features/marketing/PublicShell";
 import { loginDestination } from "@/features/marketing/config";
-export const metadata: Metadata = {
-  title: "Coding Sprints",
-  alternates: { canonical: "/sprints" },
-};
+export const metadata = publicPageMetadata(
+  "/sprints",
+  "Coding Sprints",
+  "Practice algorithms against the clock in a focused coding sprint, submit solutions, and reflect on the results.",
+);
 export default function SprintsPage() {
   return (
     <>

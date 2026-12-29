@@ -27,10 +27,10 @@ export function middleware(request: NextRequest) {
   );
 
   const isUserRoute = authConfig.protected[RoleEnum.USER].some((route) =>
-    pathname.startsWith(route)
+    pathname === route || pathname.startsWith(route + "/")
   );
   const isAdminRoute = authConfig.protected[RoleEnum.ADMIN].some((route) =>
-    pathname.startsWith(route)
+    pathname === route || pathname.startsWith(route + "/")
   );
 
   const isProtectedRoute = isUserRoute || isAdminRoute;

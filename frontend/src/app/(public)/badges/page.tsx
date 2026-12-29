@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/features/marketing/seo";
 import Link from "next/link";
 import { Award } from "lucide-react";
 import {
@@ -7,12 +7,11 @@ import {
   primaryClass,
 } from "@/features/marketing/PublicShell";
 import { loginDestination } from "@/features/marketing/config";
-export const metadata: Metadata = {
-  title: "Badges",
-  description:
-    "Learn how CodeSprint achievements reflect your practice and topic mastery.",
-  alternates: { canonical: "/badges" },
-};
+export const metadata = publicPageMetadata(
+  "/badges",
+  "Coding Practice Badges",
+  "Learn how CodeSprint achievements reflect your programming practice, consistency, and topic mastery.",
+);
 export default function BadgesPage() {
   return (
     <>

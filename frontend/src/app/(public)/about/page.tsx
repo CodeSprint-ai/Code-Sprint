@@ -1,14 +1,13 @@
-import type { Metadata } from "next";
+import { award, publicPageMetadata } from "@/features/marketing/seo";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { product } from "@/features/marketing/config";
 import { PageIntro } from "@/features/marketing/PublicShell";
-export const metadata: Metadata = {
-  title: "About",
-  description:
-    "Meet the team building CodeSprint and our approach to algorithmic learning.",
-  alternates: { canonical: "/about" },
-};
+export const metadata = publicPageMetadata(
+  "/about",
+  "About",
+  "Meet the SSUET team behind CodeSprint, the AI-powered programming platform that won first place at National Idea Bank IV (ASPIRE Pakistan, 2026).",
+);
 export default function AboutPage() {
   return (
     <>
@@ -41,6 +40,14 @@ export default function AboutPage() {
               CodeSprint began as a computer science final-year project at Sir
               Syed University of Engineering & Technology. We are developing it
               into a student-focused product, starting with Free Beta.
+            </p>
+            <p>
+              CodeSprint won first place at National Idea Bank IV, organized by
+              ASPIRE Pakistan in 2026. Read{" "}
+              <a href={award.announcement} className="m-text-link">
+                ASPIRE Pakistan&apos;s announcement
+              </a>{" "}
+              for the result.
             </p>
             <p>
               We are learning from real practice sessions and conversations with

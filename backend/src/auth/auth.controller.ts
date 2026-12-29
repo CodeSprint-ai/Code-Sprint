@@ -52,8 +52,8 @@ export class AuthController {
    */
   @Public()
   @Post('register')
-  // @UseGuards(RateLimiterGuard)
-  // @RateLimit({ maxAttempts: 5, windowSeconds: 3600 }) // 5 signups per hour
+  @UseGuards(RateLimiterGuard)
+  @RateLimit({ maxAttempts: 5, windowSeconds: 3600 }) // 5 signups per hour
   async register(@Body() body: RegisterCommand) {
     const result = await this.authService.register(body);
     return ResponseWrapper.success(result, 'Verification email sent');
@@ -64,8 +64,8 @@ export class AuthController {
    */
   @Public()
   @Post('login')
-  // @UseGuards(RateLimiterGuard)
-  // @RateLimit({ maxAttempts: 5, windowSeconds: 900 }) // 5 attempts per 15 min
+  @UseGuards(RateLimiterGuard)
+  @RateLimit({ maxAttempts: 10, windowSeconds: 900 }) // 5 attempts per 15 min
   async login(
     @Body() body: LoginCommand,
     @Req() req: Request,
@@ -80,6 +80,8 @@ export class AuthController {
    */
   @Public()
   @Post('refresh')
+  @UseGuards(RateLimiterGuard)
+  @RateLimit({ maxAttempts: 60, windowSeconds: 60 })
   async refresh(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
@@ -94,7 +96,7 @@ export class AuthController {
   @Get('me')
   @UseGuards(JwtAuthGuard)
   async me(@Req() req: any) {
-    const result = await this.authService.getCurrentUser(req.user.uuid);
+    const result = await this.authService.getCurrentUser(req.user.uuid, req.user.sessionId);
     return ResponseWrapper.success(result, 'User retrieved');
   }
 
@@ -244,6 +246,8 @@ export class AuthController {
    */
   @Public()
   @Patch('reset-password')
+  @UseGuards(RateLimiterGuard)
+  @RateLimit({ maxAttempts: 10, windowSeconds: 900 })
   async resetPassword(
     @Body() command: ResetPasswordCommand,
     @Req() req: Request,
@@ -271,8 +275,8 @@ export class AuthController {
    */
   @Public()
   @Post('resend-verification')
-  // @UseGuards(RateLimiterGuard)
-  // @RateLimit({ maxAttempts: 3, windowSeconds: 3600 }) // 3 requests per hour
+  @UseGuards(RateLimiterGuard)
+  @RateLimit({ maxAttempts: 3, windowSeconds: 3600 }) // 3 requests per hour
   async resendVerification(@Body() body: { email: string; theme?: 'dark' | 'light' }) {
     const result = await this.authService.resendVerificationEmail(body.email, body.theme);
     return ResponseWrapper.success(result, 'Verification email sent');
@@ -312,10 +316,10 @@ export class AuthController {
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
-    const redirectUrl = req.query.redirect || '/dashboard';
+    const redirectUrl = typeof req.query.redirect === 'string' ? req.query.redirect : '/dashboard';
     const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000';
     return res.redirect(
-      `${frontendUrl}/?oauth=true&redirect=${redirectUrl}`,
+      `${frontendUrl}/?${new URLSearchParams({ oauth: 'true', redirect: redirectUrl }).toString()}`,
     );
   }
 
@@ -351,11 +355,11 @@ export class AuthController {
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
-    const redirectUrl = req.query.redirect || '/dashboard';
+    const redirectUrl = typeof req.query.redirect === 'string' ? req.query.redirect : '/dashboard';
     const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000';
 
     return res.redirect(
-      `${frontendUrl}/?oauth=true&redirect=${redirectUrl}`,
+      `${frontendUrl}/?${new URLSearchParams({ oauth: 'true', redirect: redirectUrl }).toString()}`,
     );
   }
 }

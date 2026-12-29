@@ -25,25 +25,23 @@ export class GlobalExceptionFilter implements ExceptionFilter {
                 ? exception.getStatus()
                 : HttpStatus.INTERNAL_SERVER_ERROR;
 
-        const devMessage =
-            exception instanceof HttpException
-                ? exception.message
-                : exception?.message || 'Internal server error';
+        const devMessage = status < 500 && exception instanceof HttpException
+            ? exception.message
+            : undefined;
 
         const message =
-            exception instanceof HttpException
+            status < 500 && exception instanceof HttpException
                 ? exception.getResponse()['message'] || 'Something went wrong'
                 : 'Something went wrong';
 
-        const error =
-            exception instanceof HttpException
-                ? exception.getResponse()
-                : null;
+        const error = status < 500 && exception instanceof HttpException
+            ? exception.getResponse()
+            : null;
 
         this.logger.error(
             `Exception thrown: ${exception}`,
             exception instanceof Error ? exception.stack : '',
-            request.url,
+            request.path,
         );
 
         response.status(status).json(

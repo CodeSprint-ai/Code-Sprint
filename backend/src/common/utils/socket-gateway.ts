@@ -1,43 +1,41 @@
-// // socket.gateway.ts (outline)
 import { WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { JwtService } from '@nestjs/jwt';
+import { DataSource } from 'typeorm';
+import { UserSession } from '../../profile/entities/UserSession';
+import { AccountStatus } from '../../user/enum/AccountStatus';
+import { isUUID } from 'class-validator';
 
-// @WebSocketGateway({ namespace: '/ws' })
-// export class SocketGateway {
-//   @WebSocketServer() server: Server;
-
-//   emitToUser(userId: string, event: string, payload: any) {
-//     // implement mapping userId->socketId (store during auth handshake), or rooms per userId
-//     this.server.to(`user_${userId}`).emit(event, payload);
-//   }
-// }
-
-@WebSocketGateway({ cors: true })
+@WebSocketGateway({ cors: { origin: ['http://localhost:3000', 'https://code-sprint.com'] } })
 export class SubmissionGateway {
-  constructor(private readonly jwtService: JwtService) {}
+  constructor(private readonly jwtService: JwtService, private readonly dataSource: DataSource) {}
   @WebSocketServer() server: Server;
 
   async handleConnection(socket: Socket) {
     const token = socket.handshake.auth?.token;
-
-    console.log({ token });
-
     try {
-      const payload = await this.jwtService.verify(token,{
-        secret:process.env.JWT_ACCESS_SECRET
+      if (typeof token !== 'string') throw new Error('No token');
+      const payload = this.jwtService.verify(token, {
+        secret: process.env.JWT_ACCESS_SECRET,
+        algorithms: ['HS256'],
       });
-      console.log('🟢 Socket authenticated for user:', { payload });
-      socket.join(`user_${payload.sub}`);
-    } catch (e) {
-      console.log('❌ Socket auth failed', e);
-      socket.disconnect();
+      if (!isUUID(payload.sub) || !isUUID(payload.sid)) throw new Error('Invalid session');
+      const session = await this.dataSource.getRepository(UserSession).findOne({
+        where: { uuid: payload.sid, userId: payload.sub, isRevoked: false },
+        relations: ['user'],
+      });
+      if (!session || session.expiresAt <= new Date() || !session.user?.isVerified ||
+          session.user.status !== AccountStatus.ACTIVE) throw new Error('Inactive session');
+      await socket.join(`user_${session.userId}`);
+      const expiresInMs = Math.max(0, Math.min(payload.exp * 1000, session.expiresAt.getTime()) - Date.now());
+      const timer = setTimeout(() => socket.disconnect(true), expiresInMs);
+      socket.once('disconnect', () => clearTimeout(timer));
+    } catch {
+      socket.disconnect(true);
     }
   }
 
   sendSubmissionUpdate(userId: string, update: any) {
-    console.log('submissionPayload by server',{update});
-    
     this.server.to(`user_${userId}`).emit('submission.update', update);
   }
 }

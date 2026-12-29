@@ -4,7 +4,6 @@ import {
   useMutation,
   useQueryClient,
   UseMutationResult,
-  useQuery,
 } from "@tanstack/react-query";
 import api from "@/features/shared/api/api";
 import { useAuthStore } from "@/features/auth/store/authStore";
@@ -15,7 +14,7 @@ import {
   SignupResponse,
   User,
 } from "@/features/auth/types/auth.types";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 
 interface UseAuthReturn {
@@ -47,7 +46,6 @@ interface UseAuthReturn {
 export const useAuth = (): UseAuthReturn => {
   const { user, token, setAuth, clearAuth } = useAuthStore();
   const router = useRouter();
-  const searchParams = useSearchParams();
   const { resolvedTheme } = useTheme();
 
   const queryClient = useQueryClient();
@@ -104,7 +102,7 @@ export const useAuth = (): UseAuthReturn => {
 
   const initializeOAuth = async (): Promise<void> => {
     try {
-      const { data } = await api.get<AuthResponse>("/auth/me");
+      const { data } = await api.post<AuthResponse>("/auth/refresh", {});
       setAuth(data.data.user, data.data.accessToken);
       Cookies.set("is_authenticated", "true", { expires: 7 });
     } catch {

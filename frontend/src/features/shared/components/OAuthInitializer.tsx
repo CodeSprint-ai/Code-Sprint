@@ -2,9 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
+import { safeRedirect } from "@/features/auth/validations/safeRedirect";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-export function OAuthInitializer({ children }: { children: React.ReactNode }) {
+export function OAuthInitializer() {
   const { initializeOAuth } = useAuth();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -15,7 +16,7 @@ export function OAuthInitializer({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const oauth = searchParams.get("oauth");
-    const redirect = searchParams.get("redirect") || "/dashboard";
+    const redirect = safeRedirect(searchParams.get("redirect"));
 
     if (oauth && !hasRun.current) {
       hasRun.current = true; // mark as executed
@@ -30,5 +31,5 @@ export function OAuthInitializer({ children }: { children: React.ReactNode }) {
     }
   }, []); // 👈 empty deps → runs only on mount
 
-  return <>{children}</>;
+  return null;
 }

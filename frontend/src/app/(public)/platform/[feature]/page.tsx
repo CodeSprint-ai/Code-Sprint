@@ -1,6 +1,7 @@
 import { PublicProblemCatalog } from "@/features/marketing/PublicProblemCatalog";
 import LiveDemo from "@/features/landing/components/LiveDemo";
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/features/marketing/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
@@ -12,6 +13,9 @@ import {
   secondaryClass,
 } from "@/features/marketing/PublicShell";
 
+// This catalog has only the explicitly listed public routes. Unknown slugs return HTTP 404.
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return Object.keys(features).map((feature) => ({ feature }));
 }
@@ -22,11 +26,18 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { feature } = await params;
   const entry = features[feature as keyof typeof features];
-  return {
-    title: entry?.title ?? "Platform",
-    description: entry?.description,
-    alternates: { canonical: `/platform/${feature}` },
-  };
+  if (!Object.prototype.hasOwnProperty.call(features, feature)) notFound();
+  const titles = {
+    "problem-bank": "DSA Problem Bank",
+    "coding-workspace": "Online Coding Workspace",
+    "ai-tutor": "AI Coding Tutor",
+    "learning-roadmap": "DSA Learning Roadmap",
+  } as const;
+  return publicPageMetadata(
+    `/platform/${feature}`,
+    titles[feature as keyof typeof titles],
+    entry.description,
+  );
 }
 export default async function FeaturePage({
   params,
@@ -35,7 +46,7 @@ export default async function FeaturePage({
 }) {
   const { feature } = await params;
   const entry = features[feature as keyof typeof features];
-  if (!entry) notFound();
+  if (!Object.prototype.hasOwnProperty.call(features, feature)) notFound();
   return (
     <>
       <PageIntro eyebrow={entry.eyebrow} title={entry.title}>

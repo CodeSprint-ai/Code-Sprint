@@ -1,4 +1,5 @@
 import { Submission } from '../entities/Submission';
+import { sanitizeTestResults } from './sanitize-test-results';
 import { AnalysisResult } from '../../ai/post-submission/schema/analysis.schema';
 
 export class SubmissionDto {
@@ -36,8 +37,8 @@ export class SubmissionDto {
       createdAt: submission.createdAt,
       problemTitle: submission.problem?.title,
       userName: submission.user?.name,
-      testResults: submission.testResults,
-      compileOutput: submission.compileOutput,
+      testResults: sanitizeTestResults(submission.testResults),
+      compileOutput: submission.problem?.testCases?.every(tc => !tc.isHidden) ? submission.compileOutput : undefined,
       aiAnalysis: submission.aiAnalysis,
       finishedAt: submission.finishedAt,
       timeSpentMs: submission.timeSpentMs,

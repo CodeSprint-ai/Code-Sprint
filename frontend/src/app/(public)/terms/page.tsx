@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/features/marketing/seo";
 import { LegalDocument } from "@/features/marketing/LegalDocument";
-export const metadata: Metadata = {
-  title: "Terms of Service",
-  alternates: { canonical: "/terms" },
-};
+export const metadata = publicPageMetadata(
+  "/terms",
+  "Terms of Service",
+  "Review the account responsibilities, code ownership, acceptable use and limitations of CodeSprint Free Beta.",
+);
 export default function Page() {
   return (
     <LegalDocument

@@ -3,7 +3,8 @@ import Link from "next/link";
 import { PageIntro, primaryClass } from "@/features/marketing/PublicShell";
 export const metadata: Metadata = {
   title: "Leaderboard — In Development",
-  robots: { index: false, follow: true },
+  description: "CodeSprint public rankings are not available in Free Beta yet.",
+  robots: { index: false, follow: true, googleBot: { index: false, follow: true } },
 };
 export default function LeaderboardPage() {
   return (

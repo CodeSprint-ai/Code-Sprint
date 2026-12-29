@@ -1,3 +1,4 @@
+import { award } from "@/features/marketing/seo";
 import { MotionSurface } from "@/features/marketing/MotionSurface";
 import Link from "next/link";
 import {
@@ -28,9 +29,9 @@ export default function LandingPage() {
                 <span>Build understanding.</span>
               </h1>
               <p>
-                A focused workspace for writing code, testing your approach, and
-                learning from each attempt. Get a hint when you need one. Keep
-                the thinking yours.
+                CodeSprint is an AI-powered platform to practice data structures
+                and algorithms (DSA), write and test code, and learn from each
+                attempt. Get a hint when you need one. Keep the thinking yours.
               </p>
               <div className="m-hero-actions">
                 <Link href="/auth/signup" className="m-button">
@@ -51,6 +52,12 @@ export default function LandingPage() {
                 </span>
                 <span>No credit card required</span>
               </div>
+              <p className="m-kicker mt-6">
+                <Link href="/about" className="m-text-link">
+                  {award.title}
+                  <ArrowUpRight size={14} />
+                </Link>
+              </p>
             </div>
             <WorkspacePreview />
           </div>

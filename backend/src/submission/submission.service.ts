@@ -1,5 +1,5 @@
 // submission.service.ts
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Submission } from './entities/Submission';
 import { Repository } from 'typeorm';
@@ -9,6 +9,9 @@ import { Queue } from 'bull';
 import { SubmissionCommand } from './command/SubmissionCommand';
 import { SubmissionStatus } from './enum/SubmissionStatus';
 import { SprintSession } from '../sprint/entities/SprintSession';
+import { SprintStatus } from '../sprint/enum/SprintStatus';
+
+type SubmissionViewer = { uuid: string; role: string };
 import { SubmissionDto } from './dto/SubmissionDto';
 import { GetSubmissionsQueryDto } from './dto/GetSubmissionsQueryDto';
 
@@ -24,7 +27,7 @@ export class SubmissionService {
     const problem = command.problemUuid ? await this.problemRepo.findOne({ where: { uuid: command.problemUuid }, relations: ['testCases'] })
       : await this.problemRepo.findOne({ where: { slug: command.slug }, relations: ['testCases'] });
 
-    if (!problem) throw new Error('Problem not found');
+    if (!problem) throw new NotFoundException('Problem not found');
 
     const submission = this.repo.create({
       user,
@@ -37,10 +40,14 @@ export class SubmissionService {
 
     // Link to sprint session if submitting during an active sprint
     if (command.sprintSessionId) {
-      console.log('[SUB FIX] Linking submission to sprint:', command.sprintSessionId);
-      submission.sprintSession = { uuid: command.sprintSessionId } as SprintSession;
-    } else {
-      console.log('[SUB DEBUG] No sprintSessionId provided in submission');
+      const sprint = await this.repo.manager.findOne(SprintSession, {
+        where: { uuid: command.sprintSessionId, user: { uuid: user.uuid }, status: SprintStatus.ACTIVE },
+        relations: ['sprintProblems', 'sprintProblems.problem'],
+      });
+      if (!sprint || !sprint.sprintProblems?.some(item => item.problem?.uuid === problem.uuid)) {
+        throw new BadRequestException('Invalid sprint or problem for this user');
+      }
+      submission.sprintSession = sprint;
     }
 
     await this.repo.save(submission);
@@ -55,30 +62,35 @@ export class SubmissionService {
     return submission;
   }
 
-  async getSubmissionsByUuid(submissionUuid: string): Promise<SubmissionDto> {
+  async getSubmissionsByUuid(submissionUuid: string, viewer: SubmissionViewer): Promise<SubmissionDto> {
     const submissions = await this.repo.findOne({
-      where: { uuid: submissionUuid },
+      where: { uuid: submissionUuid, ...this.ownerScope(viewer) },
     });
-    if (!submissions) throw new Error('Submission not found');
+    if (!submissions) throw new NotFoundException('Submission not found');
     return SubmissionDto.toDto(submissions);
   }
 
   // get submissions by problem UUID
-  async getSubmissionsByProblemUuid(problemUuid: string): Promise<SubmissionDto[]> {
+  async getSubmissionsByProblemUuid(problemUuid: string, viewer: SubmissionViewer): Promise<SubmissionDto[]> {
     const submissions = await this.repo.find({
-      where: { problem: { uuid: problemUuid } },
+      where: { problem: { uuid: problemUuid }, ...this.ownerScope(viewer) },
       order: { createdAt: 'DESC' },
     });
     return submissions.map(SubmissionDto.toDto);
   }
 
   // get submissions by problem UUID
-  async getSubmissionsByUserUuid(userUuid: string): Promise<SubmissionDto[]> {
+  async getSubmissionsByUserUuid(userUuid: string, viewer: SubmissionViewer): Promise<SubmissionDto[]> {
+    if (viewer.role !== 'ADMIN' && viewer.uuid !== userUuid) throw new ForbiddenException();
     const submissions = await this.repo.find({
       where: { user: { uuid: userUuid } },
       order: { createdAt: 'DESC' },
     });
     return submissions.map(SubmissionDto.toDto);
+  }
+
+  private ownerScope(viewer: SubmissionViewer) {
+    return viewer.role === 'ADMIN' ? {} : { user: { uuid: viewer.uuid } };
   }
 
   /**
@@ -87,7 +99,7 @@ export class SubmissionService {
    */
   async getSubmissionsPaginated(
     query: GetSubmissionsQueryDto,
-    requestingUser?: any
+    requestingUser: SubmissionViewer
   ): Promise<{
     data: SubmissionDto[];
     meta: {
@@ -117,14 +129,14 @@ export class SubmissionService {
       .leftJoinAndSelect('submission.problem', 'problem')
       .orderBy('submission.createdAt', 'DESC');
 
-    // Apply userId filter - if not admin, only show own submissions
-    // If userId is provided in query, use it; otherwise, if user is not admin, filter by their own userId
-    if (userId) {
-      queryBuilder.andWhere('user.uuid = :userId', { userId });
-    } else if (requestingUser && requestingUser.role !== 'ADMIN') {
+    // A client-provided filter must never override the authenticated owner's scope.
+    if (requestingUser.role !== 'ADMIN') {
+      if (userId && userId !== requestingUser.uuid) throw new ForbiddenException();
       queryBuilder.andWhere('user.uuid = :requestingUserId', {
         requestingUserId: requestingUser.uuid,
       });
+    } else if (userId) {
+      queryBuilder.andWhere('user.uuid = :userId', { userId });
     }
 
     // Apply status filter

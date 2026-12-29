@@ -2,6 +2,7 @@ import { Public } from '../common/decorators/publicDecorator';
 import { PublicProblemsQueryDto } from './dto/PublicProblemsQueryDto';
 import { UsePipes, ValidationPipe } from '@nestjs/common';
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -27,6 +28,19 @@ import { Request } from 'express';
 import { AuthGuard } from '@nestjs/passport';
 import { ResponseWrapper } from '../common/dtos/ResponseWrapper';
 import { Roles } from 'src/common/decorators/roleDecorater';
+import { RateLimit, RateLimiterGuard } from '../auth/guards/rate-limiter.guard';
+import { IsNotEmpty, IsString, Matches, MaxLength } from 'class-validator';
+
+class RunDemoDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(50000)
+  code: string;
+
+  @IsString()
+  @Matches(/^(java|python3?|cpp|c\+\+)$/i)
+  language: string;
+}
 
 @ApiTags('problems')
 @Controller('problems')
@@ -137,6 +151,8 @@ export class ProblemController {
   }
 
   @Post(':uuid/run-demo')
+  @UseGuards(RateLimiterGuard)
+  @RateLimit({ maxAttempts: 5, windowSeconds: 60, keyGenerator: (req: any) => `run-demo:${req.user.uuid}` })
   @HttpCode(HttpStatus.OK)
   @ApiResponse({
     status: 200,
@@ -144,10 +160,10 @@ export class ProblemController {
   })
   async runDemo(
     @Param('uuid', ParseUUIDPipe) uuid: string,
-    @Body() body: { code: string; language: string }
+    @Body() body: RunDemoDto
   ) {
     if (!body.code || !body.language) {
-      return ResponseWrapper.error(null, 'Code and language are required', HttpStatus.BAD_REQUEST);
+      throw new BadRequestException('Code and language are required');
     }
     const result = await this.problemService.runDemo(uuid, body.code, body.language);
     return ResponseWrapper.success(result, 'Demo execution completed');
@@ -155,6 +171,7 @@ export class ProblemController {
 
 
   @Post('/update')
+  @Roles('ADMIN')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard('jwt'))
   @ApiBearerAuth()
@@ -179,6 +196,7 @@ export class ProblemController {
   }
 
   @Delete(':uuid')
+  @Roles('ADMIN')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UseGuards(AuthGuard('jwt'))
   @ApiBearerAuth()

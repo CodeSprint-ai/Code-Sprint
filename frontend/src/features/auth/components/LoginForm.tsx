@@ -19,13 +19,14 @@ import { loginSchema, LoginFormValues } from "@/features/auth/validations/authFo
 import { GoogleIcon } from "@/features/shared/components/icons/GoogleIcon";
 import { GitHubIcon } from "@/features/shared/components/icons/GithubIcon";
 import api from "@/features/shared/api/api";
+import { safeRedirect } from "@/features/auth/validations/safeRedirect";
 
 const LoginForm: React.FC = () => {
   const { login, isLoading, error } = useAuth();
   const { resolvedTheme } = useTheme();
 
   const searchParams = useSearchParams();
-  const redirect = searchParams.get("redirect") || "/dashboard";
+  const redirect = safeRedirect(searchParams.get("redirect"));
   const router = useRouter();
 
   const [showResendVerification, setShowResendVerification] = React.useState(false);
@@ -89,7 +90,7 @@ const LoginForm: React.FC = () => {
 
   const handleOAuthLogin = (provider: string) => {
     const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
-    window.location.href = `${backendUrl}/auth/${provider}?redirect=${redirect}`;
+    window.location.href = `${backendUrl}/auth/${provider}?redirect=${encodeURIComponent(redirect)}`;
   };
 
   return (

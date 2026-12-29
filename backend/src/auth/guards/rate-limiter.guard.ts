@@ -141,11 +141,8 @@ export class RateLimiterGuard implements CanActivate {
      * Get client IP address from request.
      */
     private getClientIp(request: Request): string {
-        const forwardedFor = request.headers['x-forwarded-for'];
-        if (forwardedFor) {
-            const ips = Array.isArray(forwardedFor) ? forwardedFor[0] : forwardedFor.split(',')[0];
-            return ips.trim();
-        }
+        // Express resolves request.ip according to configured trusted proxy hops.
+        // Never let caller-controlled X-Forwarded-For choose the rate-limit bucket.
         return request.ip || request.socket?.remoteAddress || 'unknown';
     }
 }
@@ -155,7 +152,7 @@ export class RateLimiterGuard implements CanActivate {
  */
 export const createUserRateLimitKey = (identifier: string) => {
     return (request: Request): string => {
-        const ip = request.headers['x-forwarded-for']?.[0] || request.ip || 'unknown';
+        const ip = request.ip || request.socket?.remoteAddress || 'unknown';
         return `rate_limit:${ip}:${identifier}`;
     };
 };

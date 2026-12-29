@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/features/marketing/seo";
 import { InterestForm } from "@/features/marketing/InterestForm";
 import { PageIntro, cardClass } from "@/features/marketing/PublicShell";
 import { product } from "@/features/marketing/config";
-export const metadata: Metadata = {
-  title: "Contact",
-  description:
-    "Contact the CodeSprint team for support, feedback, bug reports, privacy requests, or university pilots.",
-  alternates: { canonical: "/contact" },
-};
+export const metadata = publicPageMetadata(
+  "/contact",
+  "Contact",
+  "Contact the CodeSprint team for support, feedback, bug reports, privacy requests, or university pilots.",
+);
 export default function ContactPage() {
   return (
     <>

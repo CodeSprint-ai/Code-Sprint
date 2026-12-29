@@ -1,6 +1,12 @@
+import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+
 export class LoginCommand {
-  constructor(
-    public readonly email: string,
-    public readonly password: string,
-  ) {}
+  @IsEmail()
+  @MaxLength(255)
+  email: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(256)
+  password: string;
 }

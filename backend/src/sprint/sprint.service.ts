@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ConflictException, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, ConflictException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { SprintSession, DifficultyBreakdown } from './entities/SprintSession';
 import { DataSource, Repository } from 'typeorm';
@@ -173,7 +173,7 @@ export class SprintService {
       // Step 2: Load the user separately to verify ownership
       const sprintWithUser = await manager.findOne(SprintSession, {
         where: { uuid: sprintId },
-        relations: ['user'],
+        relations: ['user', 'sprintProblems', 'sprintProblems.problem'],
       });
 
       if (!sprintWithUser?.user || sprintWithUser.user.uuid !== userId) {
@@ -201,6 +201,11 @@ export class SprintService {
 
       // ─── Judge each solution from the request body ─────────────────
       const solutions = dto?.solutions ?? [];
+      const assigned = new Set(sprintWithUser.sprintProblems.map(item => item.problem.uuid));
+      const submitted = new Set(solutions.map(item => item.problemId));
+      if (solutions.length !== submitted.size || solutions.some(item => !assigned.has(item.problemId))) {
+        throw new BadRequestException('Only one solution per assigned sprint problem is allowed');
+      }
       this.logger.log(`[SPRINT] Received ${solutions.length} solutions for sprint ${sprintId}`);
 
       let acceptedEasy = 0;
@@ -271,8 +276,8 @@ export class SprintService {
                 const stdout = decode(judgeResponse.stdout) ?? '';
                 try {
                   const judgeResults = JSON.parse(stdout.trim());
-                  if (Array.isArray(judgeResults)) {
-                    const allPassed = judgeResults.every((jr: any) => jr.ok === true);
+                  if (Array.isArray(judgeResults) && judgeResults.length === problem.testCases.length) {
+                    const allPassed = judgeResults.every((jr: any) => jr?.ok === true);
                     submissionStatus = allPassed ? SubmissionStatus.ACCEPTED : SubmissionStatus.WRONG_ANSWER;
                   }
                 } catch {

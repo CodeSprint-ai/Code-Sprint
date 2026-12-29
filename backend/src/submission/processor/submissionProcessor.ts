@@ -19,6 +19,7 @@ import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { Submission } from '../entities/Submission';
+import { sanitizeTestResults } from '../dto/sanitize-test-results';
 import { SubmissionStatus } from '../enum/SubmissionStatus';
 import { Judge0Service } from '../../judge/judge.service';
 import { RunnerFactory } from '../../judge/runners/runner.factory';
@@ -188,11 +189,9 @@ export class SubmissionProcessor {
     if (statusId >= 5) {
       // TLE, CE, RTE, etc. — the code didn't produce output
       const verdict = this.mapJudge0Status(statusId);
-      const errorOutput =
-        decode(judgeResponse.stderr) ||
-        decode(judgeResponse.compile_output) ||
-        decode(judgeResponse.stdout) ||
-        null;
+      const errorOutput = problem.testCases.some(tc => tc.isHidden)
+        ? 'Compilation or runtime error'
+        : decode(judgeResponse.stderr) || decode(judgeResponse.compile_output) || decode(judgeResponse.stdout) || null;
 
       const testResults: TestResult[] = problem.testCases.map((tc) => ({
         input: tc.getInput(),
@@ -234,11 +233,10 @@ export class SubmissionProcessor {
       }
     } catch (parseErr: any) {
       this.logger.error('Failed to parse runner output', parseErr);
-      this.logger.error('Raw stdout:', stdout);
 
       submission.status = SubmissionStatus.INTERNAL_ERROR;
       submission.finishedAt = new Date();
-      submission.compileOutput = `Runner output parse error: ${stdout.substring(0, 500)}`;
+      submission.compileOutput = 'Runner output could not be parsed';
       await this.submissionRepo.save(submission);
 
       this.emitUpdate(submission, {
@@ -268,7 +266,7 @@ export class SubmissionProcessor {
       let verdict: SubmissionStatus;
       if (jr.error) {
         verdict = SubmissionStatus.RUNTIME_ERROR;
-      } else if (jr.ok) {
+      } else if (jr.ok === true) {
         verdict = SubmissionStatus.ACCEPTED;
       } else {
         verdict = SubmissionStatus.WRONG_ANSWER;
@@ -354,17 +352,7 @@ export class SubmissionProcessor {
   }
 
   private filterHiddenResults(results: TestResult[]): TestResult[] {
-    return results.map((r) => {
-      if (r.isHidden) {
-        return {
-          ...r,
-          input: {},
-          expected: null,
-          got: null,
-        };
-      }
-      return r;
-    });
+    return sanitizeTestResults(results) ?? [];
   }
 
   private emitUpdate(
