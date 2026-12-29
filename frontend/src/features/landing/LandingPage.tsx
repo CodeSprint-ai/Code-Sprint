@@ -1,3 +1,4 @@
+import { HomeAnswers } from "@/features/marketing/SearchAnswers";
 import { award } from "@/features/marketing/seo";
 import { MotionSurface } from "@/features/marketing/MotionSurface";
 import Link from "next/link";
@@ -25,7 +26,7 @@ export default function LandingPage() {
             <div className="m-hero-copy">
               <p className="m-kicker">Algorithm practice, with guidance</p>
               <h1>
-                <span>Solve problems.</span>
+                <span>Practice DSA.</span>
                 <span>Build understanding.</span>
               </h1>
               <p>
@@ -165,6 +166,7 @@ export default function LandingPage() {
               ))}
             </div>
           </section>
+          <HomeAnswers />
           <section className="m-section">
             <div className="m-start-strip">
               <div>

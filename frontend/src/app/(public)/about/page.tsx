@@ -1,11 +1,11 @@
-import { award, publicPageMetadata } from "@/features/marketing/seo";
+import { award, publicPageMetadata, research } from "@/features/marketing/seo";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { product } from "@/features/marketing/config";
 import { PageIntro } from "@/features/marketing/PublicShell";
 export const metadata = publicPageMetadata(
   "/about",
-  "About",
+  "About CodeSprint, Built in Karachi, Pakistan",
   "Meet the SSUET team behind CodeSprint, the AI-powered programming platform that won first place at National Idea Bank IV (ASPIRE Pakistan, 2026).",
 );
 export default function AboutPage() {
@@ -38,7 +38,7 @@ export default function AboutPage() {
             <h2>Our starting point</h2>
             <p>
               CodeSprint began as a computer science final-year project at Sir
-              Syed University of Engineering & Technology. We are developing it
+              Syed University of Engineering & Technology in Karachi, Pakistan. We are developing it
               into a student-focused product, starting with Free Beta.
             </p>
             <p>
@@ -47,7 +47,22 @@ export default function AboutPage() {
               <a href={award.announcement} className="m-text-link">
                 ASPIRE Pakistan&apos;s announcement
               </a>{" "}
-              for the result.
+              for the result. The organizer’s{" "}
+              <a href={award.hallOfFame} className="m-text-link">
+                National Idea Bank Hall of Fame
+              </a>{" "}
+              lists Jamal Nadeem as CodeSprint’s founder.
+            </p>
+            <h2>Research behind CodeSprint</h2>
+            <p>
+              The project’s approach to interactive competitive programming
+              education is described in a 2026 paper by project contributors,{" "}
+              <a href={research.url} className="m-text-link">
+                {research.title}
+              </a>{" "}
+              ({research.journal}). The paper describes the original system
+              design; feature descriptions on this website reflect the current
+              Free Beta.
             </p>
             <p>
               We are learning from real practice sessions and conversations with

@@ -5,7 +5,7 @@ import { siteOrigin } from "@/features/marketing/seo";
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "/", "/about", "/contact", "/pricing", "/calendar", "/badges",
-    "/sprints", "/legal", "/privacy", "/terms", "/cookies", "/legal/billing",
+    "/sprints", "/guides/dsa-practice-for-beginners", "/legal", "/privacy", "/terms", "/cookies", "/legal/billing",
     ...Object.keys(features).map((slug) => `/platform/${slug}`),
   ];
   return paths.map((path) => ({ url: new URL(path, siteOrigin).href }));

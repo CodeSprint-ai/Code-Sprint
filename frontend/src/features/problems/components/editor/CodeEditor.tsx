@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import React from "react";
 import { useTheme } from "next-themes";
 
-const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
+const MonacoEditor = dynamic(() => import("@/features/shared/components/LocalMonacoEditor"), {
   ssr: false,
 });
 

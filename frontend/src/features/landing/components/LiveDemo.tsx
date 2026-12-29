@@ -10,7 +10,8 @@ import { useTheme } from 'next-themes';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Play, RotateCcw, Terminal, CheckCircle2, AlertCircle, ChevronDown, Trash2, Code2, Save, Plus, Palette } from 'lucide-react';
 import { Skeleton } from "@/features/shared/components/ui/skeleton";
-import Editor, { OnMount } from '@monaco-editor/react';
+import type { OnMount } from '@monaco-editor/react';
+import Editor from '@/features/shared/components/LocalMonacoEditor';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/features/shared/components/ui/dialog";
 import { Button } from "@/features/shared/components/ui/button";
 import { Input } from "@/features/shared/components/ui/input";
@@ -142,9 +143,12 @@ interface SavedSnippet {
 
 const LiveDemo: React.FC = () => {
   const { resolvedTheme } = useTheme();
+  // next-themes can resolve browser preferences before hydration. Keep SSR
+  // and the first client render aligned, then reflect the actual theme.
+  const hydrated = useSyncExternalStore(subscribeToHydration, getHydrationSnapshot, getServerHydrationSnapshot);
   const [activeExampleId, setActiveExampleId] = useState<string>('binarySearch');
   const [selectedTheme, setActiveTheme] = useState<string | null>(null);
-  const activeTheme = selectedTheme ?? (resolvedTheme === 'light' ? 'github-light' : 'vs-dark');
+  const activeTheme = selectedTheme ?? (hydrated && resolvedTheme === 'light' ? 'github-light' : 'vs-dark');
   const [code, setCode] = useState(EXAMPLES.binarySearch.code);
   const [output, setOutput] = useState<string[]>(['// Choose an example and click Run Code.']);
   const [isRunning, setIsRunning] = useState(false);
@@ -987,6 +991,10 @@ const LiveDemo: React.FC = () => {
     </section>
   );
 };
+
+const subscribeToHydration = () => () => {};
+const getHydrationSnapshot = () => true;
+const getServerHydrationSnapshot = () => false;
 
 const subscribeToSnippets = (listener: () => void) => {
   window.addEventListener('storage', listener);

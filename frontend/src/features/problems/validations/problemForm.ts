@@ -17,7 +17,7 @@ const runnerTemplateSchema = z.object({
 // Test case schema - supports both JSON and text input
 const testCaseSchema = z.object({
   // JSON input (preferred) - user enters as JSON string, we parse it
-  input: z.union([z.record(z.unknown()), z.string()]).optional(),
+  input: z.union([z.record(z.string(), z.unknown()), z.string()]).optional(),
   // Text input for backward compatibility
   inputText: z.string().optional(),
   // JSON expected output

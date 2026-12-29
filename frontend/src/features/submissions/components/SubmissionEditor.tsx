@@ -14,7 +14,7 @@ import {
 import { useSubmission } from "@/features/submissions/hooks/useSubmission";
 import { initSocket } from "@/features/shared/utils/socket-io";
 
-const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
+const MonacoEditor = dynamic(() => import("@/features/shared/components/LocalMonacoEditor"), {
   ssr: false,
 });
 

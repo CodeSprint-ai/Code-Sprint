@@ -10,6 +10,7 @@ export default function Footer() {
       label: "Company",
       links: [
         { label: "About", href: "/about" },
+        { label: "DSA practice guide", href: "/guides/dsa-practice-for-beginners" },
         { label: "Contact", href: "/contact" },
         { label: "Pricing", href: "/pricing" },
         { label: "Legal", href: "/legal" },

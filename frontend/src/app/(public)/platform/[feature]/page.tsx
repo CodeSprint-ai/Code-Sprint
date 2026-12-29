@@ -1,3 +1,4 @@
+import { FeatureAnswers } from "@/features/marketing/SearchAnswers";
 import { PublicProblemCatalog } from "@/features/marketing/PublicProblemCatalog";
 import LiveDemo from "@/features/landing/components/LiveDemo";
 import type { Metadata } from "next";
@@ -28,10 +29,10 @@ export async function generateMetadata({
   const entry = features[feature as keyof typeof features];
   if (!Object.prototype.hasOwnProperty.call(features, feature)) notFound();
   const titles = {
-    "problem-bank": "DSA Problem Bank",
-    "coding-workspace": "Online Coding Workspace",
-    "ai-tutor": "AI Coding Tutor",
-    "learning-roadmap": "DSA Learning Roadmap",
+    "problem-bank": "DSA Practice Problems by Difficulty",
+    "coding-workspace": "Online Coding Workspace for Python, Java and C++",
+    "ai-tutor": "AI Coding Tutor with Step-by-Step Hints",
+    "learning-roadmap": "Personalized DSA Learning Roadmap",
   } as const;
   return publicPageMetadata(
     `/platform/${feature}`,
@@ -49,7 +50,7 @@ export default async function FeaturePage({
   if (!Object.prototype.hasOwnProperty.call(features, feature)) notFound();
   return (
     <>
-      <PageIntro eyebrow={entry.eyebrow} title={entry.title}>
+      <PageIntro eyebrow={entry.eyebrow} title={feature === "ai-tutor" ? "AI Coding Tutor with Step-by-Step Hints" : entry.title}>
         {entry.description}
       </PageIntro>
       <div className="mx-auto grid max-w-6xl gap-8 px-6 md:grid-cols-2">
@@ -151,6 +152,7 @@ export default async function FeaturePage({
           </div>
         </section>
       )}
+      <FeatureAnswers feature={feature as keyof typeof features} />
     </>
   );
 }

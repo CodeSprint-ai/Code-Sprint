@@ -31,10 +31,10 @@ export const product = {
 
 export const features = {
   "problem-bank": {
-    title: "Problem Bank",
+    title: "DSA Problem Bank",
     eyebrow: "Build your foundations",
     description:
-      "Find your next challenge. Practice algorithms by difficulty and topic, understand the statement, and build up your problem-solving skills.",
+      "Browse data structures and algorithms practice problems by topic and difficulty. Read statements before signing up, then solve problems and review your submissions.",
     steps: [
       "Choose a problem by topic and difficulty.",
       "Read the statement, constraints, and sample cases.",
@@ -48,7 +48,7 @@ export const features = {
     title: "Coding Workspace",
     eyebrow: "Think. Code. Test.",
     description:
-      "A focused place to turn an approach into working code. Problems, your editor, and submission feedback live together, so you can stay with the challenge.",
+      "Practice coding problems online in Python, Java or C++. Read the problem, write your solution in a browser-based editor, and use test verdicts to improve.",
     steps: [
       "Choose a problem and a supported language: Python, Java, or C++.",
       "Write your solution and submit it for isolated evaluation.",
@@ -62,7 +62,7 @@ export const features = {
     title: "AI Tutor",
     eyebrow: "A nudge, then understanding",
     description:
-      "Work through a problem with progressive hints and post-submission explanations. The tutor is designed to support your reasoning rather than hand you a finished solution.",
+      "Practise DSA with an AI coding tutor that offers step-by-step hints and post-submission explanations. Get guidance while developing your own solution.",
     steps: [
       "Try the problem yourself before revealing a hint.",
       "Unlock guidance one level at a time, from direction to structured pseudocode.",
@@ -76,7 +76,7 @@ export const features = {
     title: "Learning Roadmap",
     eyebrow: "Give your practice direction",
     description:
-      "See your strengths, identify topics that need attention, and build a steadier learning routine with a roadmap informed by your own practice.",
+      "Follow a DSA learning roadmap informed by your own submissions. Identify weak topics, track progress, and choose what to practise next.",
     steps: [
       "Create an account and start solving problems.",
       "Build a picture of your topic mastery through submissions.",
