@@ -10,10 +10,12 @@ import { SubmissionCommand } from './command/SubmissionCommand';
 import { SubmissionStatus } from './enum/SubmissionStatus';
 import { SprintSession } from '../sprint/entities/SprintSession';
 import { SprintStatus } from '../sprint/enum/SprintStatus';
-
-type SubmissionViewer = { uuid: string; role: string };
+import { isUUID } from 'class-validator';
+import { RoleEnum } from '../user/enum/RoleEnum';
 import { SubmissionDto } from './dto/SubmissionDto';
 import { GetSubmissionsQueryDto } from './dto/GetSubmissionsQueryDto';
+
+type SubmissionViewer = { uuid: string; role: string };
 
 @Injectable()
 export class SubmissionService {
@@ -63,8 +65,10 @@ export class SubmissionService {
   }
 
   async getSubmissionsByUuid(submissionUuid: string, viewer: SubmissionViewer): Promise<SubmissionDto> {
+    const scope = this.ownerScope(viewer);
+    this.requireUuid(submissionUuid, 'submission ID');
     const submissions = await this.repo.findOne({
-      where: { uuid: submissionUuid, ...this.ownerScope(viewer) },
+      where: { uuid: submissionUuid, ...scope },
     });
     if (!submissions) throw new NotFoundException('Submission not found');
     return SubmissionDto.toDto(submissions);
@@ -72,8 +76,10 @@ export class SubmissionService {
 
   // get submissions by problem UUID
   async getSubmissionsByProblemUuid(problemUuid: string, viewer: SubmissionViewer): Promise<SubmissionDto[]> {
+    const scope = this.ownerScope(viewer);
+    this.requireUuid(problemUuid, 'problem ID');
     const submissions = await this.repo.find({
-      where: { problem: { uuid: problemUuid }, ...this.ownerScope(viewer) },
+      where: { problem: { uuid: problemUuid }, ...scope },
       order: { createdAt: 'DESC' },
     });
     return submissions.map(SubmissionDto.toDto);
@@ -81,7 +87,9 @@ export class SubmissionService {
 
   // get submissions by problem UUID
   async getSubmissionsByUserUuid(userUuid: string, viewer: SubmissionViewer): Promise<SubmissionDto[]> {
-    if (viewer.role !== 'ADMIN' && viewer.uuid !== userUuid) throw new ForbiddenException();
+    this.assertViewer(viewer);
+    this.requireUuid(userUuid, 'user ID');
+    if (viewer.role !== RoleEnum.ADMIN && viewer.uuid !== userUuid) throw new ForbiddenException();
     const submissions = await this.repo.find({
       where: { user: { uuid: userUuid } },
       order: { createdAt: 'DESC' },
@@ -89,8 +97,25 @@ export class SubmissionService {
     return submissions.map(SubmissionDto.toDto);
   }
 
+  // Validate at the service boundary as well as in the HTTP auth guard.
+  // TypeORM may omit undefined filters, so never construct a scope without
+  // a valid caller UUID (including administrators) and a recognized role.
+  private assertViewer(viewer: SubmissionViewer): void {
+    if (!viewer || typeof viewer.uuid !== 'string' || !isUUID(viewer.uuid) ||
+        (viewer.role !== RoleEnum.USER && viewer.role !== RoleEnum.ADMIN)) {
+      throw new ForbiddenException('Valid authenticated user identity required');
+    }
+  }
+
+  private requireUuid(value: unknown, field: string): void {
+    if (typeof value !== 'string' || !isUUID(value)) {
+      throw new BadRequestException(`Invalid ${field}`);
+    }
+  }
+
   private ownerScope(viewer: SubmissionViewer) {
-    return viewer.role === 'ADMIN' ? {} : { user: { uuid: viewer.uuid } };
+    this.assertViewer(viewer);
+    return viewer.role === RoleEnum.ADMIN ? {} : { user: { uuid: viewer.uuid } };
   }
 
   /**
@@ -109,6 +134,7 @@ export class SubmissionService {
       totalPages: number;
     };
   }> {
+    this.assertViewer(requestingUser);
     const {
       page = 1,
       pageSize = 10,
@@ -118,6 +144,11 @@ export class SubmissionService {
       fromDate,
       toDate,
     } = query;
+
+    if (userId !== undefined) this.requireUuid(userId, 'user ID filter');
+    if (requestingUser.role !== RoleEnum.ADMIN && userId && userId !== requestingUser.uuid) {
+      throw new ForbiddenException();
+    }
 
     const skip = (page - 1) * pageSize;
     const take = pageSize;
@@ -130,8 +161,7 @@ export class SubmissionService {
       .orderBy('submission.createdAt', 'DESC');
 
     // A client-provided filter must never override the authenticated owner's scope.
-    if (requestingUser.role !== 'ADMIN') {
-      if (userId && userId !== requestingUser.uuid) throw new ForbiddenException();
+    if (requestingUser.role !== RoleEnum.ADMIN) {
       queryBuilder.andWhere('user.uuid = :requestingUserId', {
         requestingUserId: requestingUser.uuid,
       });

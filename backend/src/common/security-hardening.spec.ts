@@ -17,6 +17,8 @@ const user = { uuid: '11111111-1111-4111-8111-111111111111', role: 'USER' };
 const other = { uuid: '22222222-2222-4222-8222-222222222222', role: 'USER' };
 const admin = { ...user, role: 'ADMIN' };
 const sid = '33333333-3333-4333-8333-333333333333';
+const submissionId = '44444444-4444-4444-8444-444444444444';
+const problemId = '55555555-5555-4555-8555-555555555555';
 const ctx = (handler: Function, request: any, controller: Function = ProblemController) => ({
   getHandler: () => handler,
   getClass: () => controller,
@@ -35,10 +37,10 @@ describe('Security regressions (local, repository/service boundaries mocked)', (
   it('scopes direct and problem submission reads to the authenticated owner', async () => {
     const repo = { findOne: jest.fn().mockResolvedValue(null), find: jest.fn().mockResolvedValue([]) };
     const svc = new SubmissionService(repo as any, {} as any, {} as any);
-    await expect(svc.getSubmissionsByUuid('id', user)).rejects.toBeInstanceOf(NotFoundException);
-    expect(repo.findOne).toHaveBeenCalledWith({ where: { uuid: 'id', user: { uuid: user.uuid } } });
-    await svc.getSubmissionsByProblemUuid('problem', user);
-    expect(repo.find).toHaveBeenCalledWith({ where: { problem: { uuid: 'problem' }, user: { uuid: user.uuid } }, order: { createdAt: 'DESC' } });
+    await expect(svc.getSubmissionsByUuid(submissionId, user)).rejects.toBeInstanceOf(NotFoundException);
+    expect(repo.findOne).toHaveBeenCalledWith({ where: { uuid: submissionId, user: { uuid: user.uuid } } });
+    await svc.getSubmissionsByProblemUuid(problemId, user);
+    expect(repo.find).toHaveBeenCalledWith({ where: { problem: { uuid: problemId }, user: { uuid: user.uuid } }, order: { createdAt: 'DESC' } });
     await expect(svc.getSubmissionsByUserUuid(other.uuid, user)).rejects.toBeInstanceOf(ForbiddenException);
     await svc.getSubmissionsByUserUuid(other.uuid, admin);
     expect(repo.find).toHaveBeenCalledWith({ where: { user: { uuid: other.uuid } }, order: { createdAt: 'DESC' } });
