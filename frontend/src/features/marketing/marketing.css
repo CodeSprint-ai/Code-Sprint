@@ -722,9 +722,22 @@
 }
 .marketing-site .m-socials {
   display: flex;
-  gap: 15px;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 19px;
   color: var(--m-muted);
+}
+.marketing-site .m-socials a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+}
+.marketing-site .m-socials a:focus-visible {
+  outline: 2px solid var(--m-accent);
+  outline-offset: 2px;
 }
 .marketing-site .m-footer-email {
   display: inline-block;

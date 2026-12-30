@@ -11,6 +11,8 @@ export const product = {
   socials: [
     { label: "YouTube", href: "https://www.youtube.com/@CodeSprint_ai" },
     { label: "Instagram", href: "https://www.instagram.com/code_sprintai/" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/company/codesprint-ai/" },
+    { label: "Facebook", href: "https://www.facebook.com/profile.php?id=61598186433394" },
     { label: "GitHub", href: "https://github.com/CodeSprint-ai" },
   ],
   team: [

@@ -1,9 +1,15 @@
 "use client";
 import Link from "next/link";
-import { Github, Instagram, Terminal, Youtube } from "lucide-react";
+import { Facebook, Github, Instagram, Linkedin, Terminal, Youtube } from "lucide-react";
 import { navigation, product } from "@/features/marketing/config";
 export default function Footer() {
-  const icons = { YouTube: Youtube, Instagram, GitHub: Github };
+  const icons = {
+    YouTube: Youtube,
+    Instagram,
+    LinkedIn: Linkedin,
+    Facebook,
+    GitHub: Github,
+  };
   const groups = [
     ...navigation,
     {
@@ -43,7 +49,7 @@ export default function Footer() {
                     rel="noopener noreferrer"
                     aria-label={`CodeSprint on ${social.label} (opens in a new tab)`}
                   >
-                    <Icon size={16} strokeWidth={1.6} />
+                    <Icon size={16} strokeWidth={1.6} aria-hidden="true" />
                   </a>
                 );
               })}

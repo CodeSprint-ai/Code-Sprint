@@ -75,6 +75,32 @@ await check("homepage award and structured data", async () => {
   assert.match(about, /https:\/\/lnkd\.in\/p\/dXCJhhTp/);
 });
 
+await check("official social profiles in public links and structured data", async () => {
+  const expected = {
+    YouTube: "https://www.youtube.com/@CodeSprint_ai",
+    Instagram: "https://www.instagram.com/code_sprintai/",
+    LinkedIn: "https://www.linkedin.com/company/codesprint-ai/",
+    Facebook: "https://www.facebook.com/profile.php?id=61598186433394",
+    GitHub: "https://github.com/CodeSprint-ai",
+  };
+  const home = await (await get("/")).text();
+  const contact = await (await get("/contact")).text();
+  const schema = JSON.parse(home.match(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)[1]);
+  const app = schema["@graph"].find((item) => item["@type"] === "WebApplication");
+  assert.deepEqual(new Set(app.sameAs), new Set(Object.values(expected)));
+  for (const [label, href] of Object.entries(expected)) {
+    for (const html of [home, contact]) {
+      const link = tags(html, "a").find((tag) => tag.href === href &&
+        tag["aria-label"] === `CodeSprint on ${label} (opens in a new tab)`);
+      assert.ok(link, label + " accessible footer link missing");
+      assert.equal(link.target, "_blank");
+      assert.ok(link.rel?.includes("noopener") && link.rel?.includes("noreferrer"));
+    }
+    assert.ok(tags(contact, "a").some((tag) => tag.href === href && !tag["aria-label"]),
+      label + " contact link missing");
+  }
+});
+
 await check("share image is a 1200 × 630 PNG", async () => {
   const response = await get("/og-image.png");
   assert.equal(response.status, 200);
