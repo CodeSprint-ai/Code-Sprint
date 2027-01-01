@@ -51,7 +51,7 @@ export default function AboutPage() {
               <a href={award.hallOfFame} className="m-text-link">
                 National Idea Bank Hall of Fame
               </a>{" "}
-              lists Jamal Nadeem as CodeSprint’s founder.
+              includes CodeSprint and names Jamal Nadeem, a co-founder of the project.
             </p>
             <h2>Research behind CodeSprint</h2>
             <p>
