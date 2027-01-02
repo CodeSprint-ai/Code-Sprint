@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Toaster } from "@/features/shared/components/ui/sonner";
 import { OAuthInitializer } from "@/features/shared/components/OAuthInitializer";
+import { AnalyticsConsent } from "@/features/analytics/AnalyticsConsent";
 import { AuthInitializer } from "@/features/shared/components/AuthInitializer";
 
 interface Props {
@@ -31,6 +32,7 @@ export function Provider({ children }: Props) {
               <OAuthInitializer />
             </Suspense>
             <Suspense fallback={null}>{children}</Suspense>
+            <Suspense fallback={null}><AnalyticsConsent /></Suspense>
           </AuthInitializer>
           <Toaster />
         </NextThemesProvider>

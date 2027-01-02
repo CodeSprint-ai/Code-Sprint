@@ -24,6 +24,7 @@ export function PricingView({
           <button
             type="button"
             aria-pressed={!annual}
+            data-analytics-click="pricing-monthly"
             onClick={() => setPlan("monthly")}
           >
             Monthly
@@ -31,6 +32,7 @@ export function PricingView({
           <button
             type="button"
             aria-pressed={annual}
+            data-analytics-click="pricing-annual"
             onClick={() => setPlan("annual")}
           >
             Annual · save 33%
@@ -63,7 +65,7 @@ export function PricingView({
               </li>
             ))}
           </ul>
-          <Link href="/auth/signup" className="m-button">
+          <Link href="/auth/signup" data-analytics-click="pricing-free" className="m-button">
             Start practicing free
             <ArrowRight size={14} />
           </Link>
@@ -96,7 +98,7 @@ export function PricingView({
               </li>
             ))}
           </ul>
-          <a href="#pro-waitlist" className="m-button m-button-secondary">
+          <a href="#pro-waitlist" data-analytics-click="pricing-waitlist" className="m-button m-button-secondary">
             Join Pro waitlist
             <ArrowRight size={14} />
           </a>

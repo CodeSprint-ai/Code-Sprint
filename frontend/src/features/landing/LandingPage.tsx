@@ -35,12 +35,13 @@ export default function LandingPage() {
                 attempt. Get a hint when you need one. Keep the thinking yours.
               </p>
               <div className="m-hero-actions">
-                <Link href="/auth/signup" className="m-button">
+                <Link href="/auth/signup" data-analytics-click="hero-signup" className="m-button">
                   Start practicing
                   <ArrowRight size={15} />
                 </Link>
                 <Link
                   href="/platform/coding-workspace"
+                  data-analytics-click="hero-workspace"
                   className="m-button m-button-secondary"
                 >
                   Explore the workspace
@@ -115,7 +116,7 @@ export default function LandingPage() {
                 Start with a conceptual nudge. Reveal more only when you need
                 it. After submitting, review your approach and its complexity.
               </p>
-              <Link href="/platform/ai-tutor" className="m-text-link">
+              <Link href="/platform/ai-tutor" data-analytics-click="home-aitutor" className="m-text-link">
                 See how the tutor works
                 <ArrowUpRight size={15} />
               </Link>
@@ -154,7 +155,7 @@ export default function LandingPage() {
                   link: "View upcoming contests",
                 },
               ].map((item) => (
-                <Link href={item.href} key={item.title} className="m-resource">
+                <Link href={item.href} key={item.title} data-analytics-click={item.href === "/platform/learning-roadmap" ? "home-resource-roadmap" : item.href === "/sprints" ? "home-resource-sprints" : "home-resource-calendar"} className="m-resource">
                   <item.icon size={20} strokeWidth={1.5} className="m-muted" />
                   <h3>{item.title}</h3>
                   <p>{item.text}</p>
@@ -177,11 +178,11 @@ export default function LandingPage() {
                 </p>
               </div>
               <div className="m-hero-actions" style={{ marginTop: 0 }}>
-                <Link href="/auth/signup" className="m-button">
+                <Link href="/auth/signup" data-analytics-click="footer-signup" className="m-button">
                   Create a free account
                   <ArrowRight size={15} />
                 </Link>
-                <Link href="/pricing" className="m-text-link">
+                <Link href="/pricing" data-analytics-click="home-pricing" className="m-text-link">
                   View plans
                 </Link>
               </div>

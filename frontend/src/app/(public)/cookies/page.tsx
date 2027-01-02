@@ -15,8 +15,8 @@ export default function CookiesPage() {
         title="Understand what stays on your device."
       >
         The beta uses essential account storage and local preferences. Review
-        essential storage and reset your appearance preference here. Optional
-        analytics and advertising are not enabled by this beta setup.
+        essential storage and choose whether to allow optional anonymous
+        analytics. Analytics is off by default, and advertising is not enabled.
       </PageIntro>
       <div className="mx-auto max-w-3xl space-y-6 px-6">
         <section className={cardClass}>
@@ -41,6 +41,11 @@ export default function CookiesPage() {
               demo can be stored in this browser under codesprint_snippets.
               Browser site-data controls can remove it; removing it deletes
               those local copies.
+            </li>
+            <li>
+              <strong>Analytics preference:</strong> codesprint-analytics-consent-v1
+              remembers your optional analytics choice, including refusal. No
+              tracking cookie or visitor identifier is created for analytics.
             </li>
             <li>
               <strong>Third-party destinations:</strong> visiting linked video

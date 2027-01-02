@@ -91,6 +91,7 @@ export default function Navbar() {
           ))}
           <Link
             href="/pricing"
+            data-analytics-click="nav-pricing"
             className="m-nav-link"
             aria-current={pathname === "/pricing" ? "page" : undefined}
             onClick={close}
@@ -102,12 +103,14 @@ export default function Navbar() {
           <ThemeToggle />
           <Link
             href={signedIn ? "/dashboard" : "/auth/login"}
+            data-analytics-click={signedIn ? "nav-dashboard" : "nav-login"}
             className="m-nav-link m-nav-login"
           >
             {signedIn ? "Dashboard" : "Log in"}
           </Link>
           <Link
             href={signedIn ? "/problems" : "/auth/signup"}
+            data-analytics-click={signedIn ? "nav-practice" : "nav-signup"}
             className="m-button m-nav-start"
           >
             {signedIn ? "Start practice" : "Start free"}
@@ -137,18 +140,20 @@ export default function Navbar() {
               ))}
             </section>
           ))}
-          <Link href="/pricing" onClick={close}>
+          <Link href="/pricing" data-analytics-click="nav-pricing" onClick={close}>
             Pricing
           </Link>
           <div className="m-mobile-actions">
             <Link
               href={signedIn ? "/dashboard" : "/auth/login"}
+            data-analytics-click={signedIn ? "nav-dashboard" : "nav-login"}
               onClick={close}
             >
               {signedIn ? "Dashboard" : "Log in"}
             </Link>
             <Link
               href={signedIn ? "/problems" : "/auth/signup"}
+            data-analytics-click={signedIn ? "nav-practice" : "nav-signup"}
               onClick={close}
             >
               {signedIn ? "Start practice" : "Create free account"}

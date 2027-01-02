@@ -282,3 +282,11 @@ Follow CodeSprint on [YouTube](https://www.youtube.com/@CodeSprint_ai), [Instagr
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
+
+### First-party beta analytics
+
+Signed-in administrators can open `/admin/analytics` (the protected API is `GET /analytics/summary`). It reports aggregate current retained learner counts and the last 30 UTC days of account, submission, sprint, completed AI allowance, support and waitlist records. Country groups use fixed categories and omit groups below five. No account-level data is exported.
+
+Optional website event counts are disabled by default. The client asks for consent and sends only allowlisted page/button, source and screen-size categories to `POST /analytics/event`. It omits credentials and referrers. Browser events have no session/visitor identifiers, are approximate and cannot establish unique users or attributed conversions. The existing Redis instance stores bounded daily counts for up to 90 days (and may evict earlier); analytics stops recording if Redis is unavailable. No new migration, vendor, external account/API token, or dependency is required. Social/referral source dashboards are linked separately.
+
+Synthetic tests: run `npm test -- --runInBand analytics.spec.ts` and, with **brand-new disposable localhost** PostgreSQL/Redis on dedicated fixture ports, run `ANALYTICS_TEST_DATABASE_URL=postgresql://.../analytics_fixture ANALYTICS_TEST_REDIS_PORT=... node -r ts-node/register/transpile-only test/analytics-local-integration.cjs` from backend. From frontend run `node --test tests/analytics.test.mjs` on Node 24+. Never run the fixture against production.

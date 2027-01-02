@@ -13,6 +13,7 @@ import {
   Map,
   Gauge,
   Inbox,
+  ChartColumn,
   HelpCircle,
 } from "lucide-react";
 import {
@@ -52,7 +53,8 @@ export function Sidebar() {
   const items = [
     ...routes,
     ...(mounted && isAdmin
-      ? [{ title: "Support inbox", url: "/admin/inbox", icon: Inbox }]
+      ? [{ title: "Product analytics", url: "/admin/analytics", icon: ChartColumn },
+          { title: "Support inbox", url: "/admin/inbox", icon: Inbox }]
       : []),
   ];
   return (
@@ -96,6 +98,7 @@ export function Sidebar() {
                   >
                     <Link
                       href={item.url}
+                      data-analytics-click={({ "/dashboard": "nav-dashboard", "/problems": "nav-problems", "/roadmap": "nav-roadmap", "/sprint": "nav-sprint", "/contest": "nav-contest", "/submission": "nav-submissions", "/usage": "nav-usage" } as Record<string,string>)[item.url]}
                       className="flex items-center gap-3 px-3"
                     >
                       <item.icon size={17} strokeWidth={1.6} />

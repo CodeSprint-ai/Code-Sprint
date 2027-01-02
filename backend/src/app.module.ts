@@ -1,3 +1,4 @@
+import { AnalyticsModule } from './analytics/analytics.module';
 import { UsageModule } from './usage/usage.module';
 import { EngagementModule } from './engagement/engagement.module';
 import { Module } from '@nestjs/common';
@@ -30,6 +31,7 @@ import { RoadmapModule } from './roadmap/roadmap.module';
   imports: [
     UsageModule,
     EngagementModule,
+    AnalyticsModule,
     ConfigModule.forRoot({
       isGlobal: true, // Makes env available globally
     }),

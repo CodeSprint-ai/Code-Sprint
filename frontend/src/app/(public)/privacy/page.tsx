@@ -24,6 +24,10 @@ export default function Page() {
           text: "Information is used to authenticate you, evaluate code, deliver requested hints and analysis, save progress, maintain security, and respond to support requests. Pro waitlist consent is separate from account creation and is used to contact you about Pro availability. We do not automatically add support requests to a marketing list.",
         },
         {
+          title: "Product analytics and optional browser counts",
+          text: "Administrators can see aggregate account and learning activity from records already necessary to run the service, without displaying individual user details or submissions in the analytics dashboard. Country summaries use only a limited set of self-provided profile categories and are hidden for small groups. Separately, optional browser analytics is off unless you choose to allow it. When allowed, CodeSprint receives only fixed page and selected button labels, a coarse source category and screen-size category. Analytics counters are not linked to account details, individual visitor identifiers, full URLs or query strings, submitted code, messages, or form inputs. We do not record sessions or use advertising trackers. Aggregate browser counts expire after 90 days at most; counts may be lost earlier. You can stop future optional collection in Cookie Settings.",
+        },
+        {
           title: "Code evaluation and AI processing",
           text: "Code and test inputs may be sent to the configured Judge0 execution service for evaluation. When AI features are requested, relevant code, problem context, and performance information may be sent to Google Gemini through the AI pipeline. Do not submit credentials, secrets, confidential business code, or personal information in code. These providers process requests under their own terms; we do not make a blanket promise about provider retention or model training.",
         },
