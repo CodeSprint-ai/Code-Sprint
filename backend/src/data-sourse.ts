@@ -2,6 +2,7 @@ import { EngagementRequest } from './engagement/engagement.entity';
 import 'reflect-metadata';
 import { DataSource } from 'typeorm';
 import { config } from 'dotenv';
+import { postgresConnectionOptions } from './common/database/postgres-connection';
 import { User } from './user/entities/user.model';
 import { Problem } from './problem/entities/Problem';
 import { TestCase } from './problem/entities/TestCase';
@@ -27,10 +28,9 @@ config();
 
 export const AppDataSource = new DataSource({
   type: 'postgres',
-  url: process.env.DATABASE_URL,
-  ssl: process.env.DATABASE_URL?.includes('neon') ? { rejectUnauthorized: false } : false,
+  ...postgresConnectionOptions(process.env.DATABASE_URL),
   synchronize: false,
-  logging: true,
+  logging: false, // Avoid dumping query parameters, including sensitive values.
   entities: [
     EngagementRequest,
     User,

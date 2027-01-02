@@ -6,7 +6,7 @@ import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { UserModule } from './user/user.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { AppDataSource } from './data-sourse';
+import { postgresConnectionOptions } from './common/database/postgres-connection';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from './user/entities/user.model';
 import { ProblemModule } from './problem/problem.module';
@@ -37,10 +37,10 @@ import { RoadmapModule } from './roadmap/roadmap.module';
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
         type: 'postgres',
-        url: configService.get<string>('DATABASE_URL'),
-        ssl: {
-          rejectUnauthorized: false, // Required for Neon's SSL connection
-        },
+        ...postgresConnectionOptions(
+          configService.get<string>('DATABASE_URL'),
+          configService.get<string>('NODE_ENV'),
+        ),
         autoLoadEntities: true,
         synchronize: false, // Disabled - using migrations instead
         migrationsRun: true, // Auto-run migrations on startup

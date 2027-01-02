@@ -13,11 +13,12 @@ import { JwtTokenService } from './jwt.service';
 import { JwtService } from '@nestjs/jwt';
 import { MailService } from 'src/common/services/mail.service';
 import * as bcrypt from 'bcrypt';
+import { createHash, randomUUID } from 'node:crypto';
 import { ValidationFailedException } from 'src/common/exceptions/ValidationFailedException';
 import { Transactional } from 'src/common/decorators/TransactionalDecorator';
 import { AppLogger } from 'src/common/services/logger.service';
 import { ProviderEnum } from './enum/ProviderEnum';
-import { DataSource, EntityManager, Repository } from 'typeorm';
+import { DataSource, EntityManager, Repository, MoreThan } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from '../user/entities/user.model';
 import { Response, Request, CookieOptions } from 'express';
@@ -199,7 +200,7 @@ export class AuthService {
     }
 
     // Rotate refresh token
-    const rotated = await this.sessionService.rotateRefreshToken(sessionId);
+    const rotated = await this.sessionService.rotateRefreshToken(session);
     if (!rotated) {
       this.clearSessionCookie(res);
       throw new ForbiddenException('Failed to refresh session');
@@ -365,13 +366,13 @@ export class AuthService {
     }
 
     const token = this.jwtService.sign(
-      { userUuid: user.uuid },
+      { userUuid: user.uuid, jti: randomUUID() },
       { secret: process.env.RESET_TOKEN_SECRET, expiresIn: '15m' },
     );
 
     const passwordResetExpires = new Date(Date.now() + 15 * 60 * 1000);
     await this.userRepository.update(user.uuid, {
-      passwordResetToken: token,
+      passwordResetToken: createHash('sha256').update(token).digest('hex'),
       passwordResetExpires,
     });
 
@@ -410,9 +411,12 @@ export class AuthService {
     });
     if (!user) throw new NotFoundException('User not found');
 
+    const tokenHash = createHash('sha256').update(token).digest('hex');
+    // Existing issued links (15 minute expiry) may contain a legacy plaintext
+    // token in the database; newly issued links are stored only as hashes.
     if (
       !user.passwordResetToken ||
-      user.passwordResetToken !== token ||
+      (user.passwordResetToken !== tokenHash && user.passwordResetToken !== token) ||
       !user.passwordResetExpires ||
       user.passwordResetExpires.getTime() < Date.now()
     ) {
@@ -423,15 +427,20 @@ export class AuthService {
       throw new ValidationFailedException('Invalid or expired token');
     }
 
-    // Update password
-    user.password = await bcrypt.hash(newPassword, 10);
-    user.passwordResetToken = null;
-    user.passwordResetExpires = null;
-    await this.userRepository.update(user.uuid, {
-      password: user.password,
-      passwordResetToken: null,
-      passwordResetExpires: null,
-    });
+    // Consume a reset token atomically. Concurrent reuse, a replacement
+    // reset request, or expiry while hashing must not update the password.
+    const password = await bcrypt.hash(newPassword, 10);
+    const reset = await this.userRepository.update(
+      {
+        uuid: user.uuid,
+        passwordResetToken: user.passwordResetToken,
+        passwordResetExpires: MoreThan(new Date()),
+      },
+      { password, passwordResetToken: null, passwordResetExpires: null },
+    );
+    if (reset.affected !== 1) {
+      throw new ValidationFailedException('Invalid or expired token');
+    }
 
     // Revoke all sessions for security
     const revokedCount = await this.sessionService.revokeAllSessions(user.uuid);

@@ -43,15 +43,18 @@ interface RateLimitEntry {
 }
 
 const rateLimitStore = new Map<string, RateLimitEntry>();
+const MAX_RATE_LIMIT_BUCKETS = 10_000;
+
+function clearExpiredBuckets(now: number) {
+    for (const [key, entry] of rateLimitStore.entries()) {
+        if (entry.resetAt <= now) rateLimitStore.delete(key);
+    }
+}
 
 // Cleanup old entries periodically
 setInterval(() => {
     const now = Date.now();
-    for (const [key, entry] of rateLimitStore.entries()) {
-        if (entry.resetAt < now) {
-            rateLimitStore.delete(key);
-        }
-    }
+    clearExpiredBuckets(now);
 }, 60000).unref(); // Cleanup every minute without keeping test/CLI processes alive
 
 /**
@@ -86,7 +89,7 @@ export class RateLimiterGuard implements CanActivate {
         // Generate rate limit key
         const key = config.keyGenerator
             ? config.keyGenerator(request)
-            : this.getDefaultKey(request);
+            : this.getDefaultKey(request, context);
 
         const now = Date.now();
         const windowMs = config.windowSeconds * 1000;
@@ -94,7 +97,16 @@ export class RateLimiterGuard implements CanActivate {
         // Get or create entry
         let entry = rateLimitStore.get(key);
 
-        if (!entry || entry.resetAt < now) {
+        if (!entry || entry.resetAt <= now) {
+            if (!entry && rateLimitStore.size >= MAX_RATE_LIMIT_BUCKETS) {
+                // Do not evict live buckets: eviction allows existing limits
+                // to be bypassed by opening enough new buckets. Expired
+                // buckets are reclaimed by the periodic cleanup.
+                throw new HttpException(
+                    { message: 'Rate limiter at capacity. Please try again later.', retryAfter: 60 },
+                    HttpStatus.TOO_MANY_REQUESTS,
+                );
+            }
             // Create new entry
             entry = {
                 count: 1,
@@ -111,7 +123,7 @@ export class RateLimiterGuard implements CanActivate {
             const retryAfterSeconds = Math.ceil((entry.resetAt - now) / 1000);
 
             this.logger.warn(
-                `Rate limit exceeded for key: ${key}, attempts: ${entry.count}`,
+                `Rate limit exceeded for ${context.getClass().name}.${context.getHandler().name}`,
                 RateLimiterGuard.name,
             );
 
@@ -131,10 +143,11 @@ export class RateLimiterGuard implements CanActivate {
     /**
      * Get default rate limit key based on IP and route.
      */
-    private getDefaultKey(request: Request): string {
+    private getDefaultKey(request: Request, context: ExecutionContext): string {
         const ip = this.getClientIp(request);
-        const route = request.route?.path || request.path;
-        return `rate_limit:${ip}:${route}`;
+        // A route handler is stable even for parameterized URLs. Include its
+        // controller to prevent unrelated routes sharing a bucket.
+        return `rate_limit:${ip}:${context.getClass().name}:${context.getHandler().name}`;
     }
 
     /**

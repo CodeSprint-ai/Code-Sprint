@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, LessThan, Not } from 'typeorm';
+import { Repository, LessThan, Not, MoreThan } from 'typeorm';
 import { Request } from 'express';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
@@ -117,31 +117,35 @@ export class SessionService {
      * Rotate refresh token for a session.
      * Generates new token and invalidates old one.
      */
-    async rotateRefreshToken(sessionId: string): Promise<{ refreshToken: string; session: UserSession } | null> {
-        const session = await this.sessionRepository.findOneBy({ uuid: sessionId, isRevoked: false });
+    async rotateRefreshToken(
+        session: UserSession,
+    ): Promise<{ refreshToken: string; session: UserSession } | null> {
+        // The session came from validateSession(), including the exact hash
+        // that was verified. Never re-read a newer hash and rotate over it.
+        const refreshToken = this.generateRefreshToken();
+        const refreshTokenHash = await this.hashToken(refreshToken);
+        const now = new Date();
+        const expiresAt = new Date(now);
+        expiresAt.setDate(expiresAt.getDate() + this.SESSION_EXPIRY_DAYS);
 
-        if (!session) {
+        // Compare-and-set prevents concurrent reuse and never restores a
+        // session revoked or expired after the original validation.
+        const changes = { refreshTokenHash, lastActiveAt: now, expiresAt };
+        const result = await this.sessionRepository.update(
+            {
+                uuid: session.uuid,
+                refreshTokenHash: session.refreshTokenHash,
+                isRevoked: false,
+                expiresAt: MoreThan(now),
+            },
+            changes,
+        );
+        if (result.affected !== 1) {
             return null;
         }
 
-        // Generate new refresh token
-        const refreshToken = this.generateRefreshToken();
-        const refreshTokenHash = await this.hashToken(refreshToken);
-
-        // Update session
-        session.refreshTokenHash = refreshTokenHash;
-        session.lastActiveAt = new Date();
-
-        // Extend expiration
-        const expiresAt = new Date();
-        expiresAt.setDate(expiresAt.getDate() + this.SESSION_EXPIRY_DAYS);
-        session.expiresAt = expiresAt;
-
-        await this.sessionRepository.save(session);
-
-        this.logger.debug(`Refresh token rotated for session: ${sessionId}`, SessionService.name);
-
-        return { refreshToken, session };
+        this.logger.debug(`Refresh token rotated for session: ${session.uuid}`, SessionService.name);
+        return { refreshToken, session: { ...session, ...changes } };
     }
 
     /**

@@ -162,7 +162,7 @@ The example file is a starting point, not a production configuration. Use these 
 | Variables | Configuration |
 | --- | --- |
 | `PORT`, `NODE_ENV`, `BASE_URL`, `FRONTEND_URL` | `5000`, `development`, `http://localhost:5000`, `http://localhost:3000` for local URLs. OAuth callback paths are `/auth/google/callback` and `/auth/github/callback` under `BASE_URL`. |
-| `DATABASE_URL` | Development PostgreSQL connection string. Ensure compatible TLS, extensions and schema. |
+| `DATABASE_URL` | PostgreSQL connection string. Remote and production connections require certificate/hostname verification; only loopback non-production can disable TLS. Use `sslmode=verify-full` for Neon. Ensure compatible extensions and schema. |
 | `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` | Development Redis host, port (default 6379), optional password. Current code uses these, not `REDIS_URL` from the older example. |
 | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `EMAIL_TOKEN_SECRET`, `RESET_TOKEN_SECRET` | Four separate high-entropy local secrets. Do not reuse production values. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Development OAuth credentials and matching callback registrations. Both providers' client IDs/secrets are currently checked during strategy initialization. |
@@ -182,6 +182,10 @@ npm run start:prod
 ```
 
 The API starts on the configured `PORT`. For normal development, `npm run start:dev` is available. The production build generates `dist/main.js`, compiled migrations, and compatibility launcher `dist/src/main.js`. Startup automatically attempts compiled migrations, so do not connect an unprepared database. See [operational notes](docs/free-beta-launch.md) for the earlier migration rollout; those notes describe that historical release.
+
+The runtime and migration CLI share the same PostgreSQL TLS policy. Do not set `NODE_TLS_REJECT_UNAUTHORIZED=0` or disable certificate checks to work around a database error. If using a private CA, configure its certificate via the PostgreSQL connection-string certificate options.
+
+Refresh and reset token consumption uses atomic database updates to prevent concurrent token reuse. Newly issued password reset tokens are stored as hashes; old links remain usable only until their existing expiry. The existing authenticated/public route rate limiter is bounded per process; distributed deployments still need a shared rate limiter.
 
 ### 3. Frontend
 
