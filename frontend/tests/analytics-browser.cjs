@@ -1,5 +1,7 @@
 // Browser smoke against isolated local Next.js only. Supply installed Playwright Core module path.
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- Node-only CJS fixture runner
 const assert = require('node:assert/strict');
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- optional installed local browser dependency
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 (async () => {
   const base = new URL(process.env.ANALYTICS_TEST_BASE_URL || 'http://localhost:3019');

@@ -2,6 +2,7 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import api from '@/features/shared/api/api';
+import { SocialAnalytics } from '@/features/analytics/SocialAnalytics';
 import { useRole } from '@/features/shared/hooks/useRole';
 import { useMounted } from '@/features/shared/hooks/useMounted';
 
@@ -123,18 +124,11 @@ export default function ProductAnalyticsPage() {
         </section>
         <p className="text-xs text-muted-foreground">Current learner metrics exclude administrators, suspended or deleted accounts. AI counts reflect completed allowance ledger requests, not all possible AI interactions. Records may be deleted under normal retention rules.</p>
       </>}
+      <SocialAnalytics />
       <section className={panel}>
-        <h2 className="font-semibold">Other CodeSprint channels</h2>
-        <p className="my-2 text-xs text-muted-foreground">Native dashboards are separate and require the appropriate platform account. No account-level data is imported into CodeSprint.</p>
-        <ul className="grid gap-2 text-sm">
-          <li><a className="underline" href="https://www.linkedin.com/company/145668430/admin/analytics/visitors/" target="_blank" rel="noreferrer">LinkedIn page visitors and demographics</a></li>
-          <li><a className="underline" href="https://www.linkedin.com/company/145668430/admin/analytics/updates/" target="_blank" rel="noreferrer">LinkedIn content insights</a></li>
-          <li><a className="underline" href="https://github.com/CodeSprint-ai/Code-Sprint/graphs/traffic" target="_blank" rel="noreferrer">GitHub repository traffic</a></li>
-          <li><a className="underline" href="https://business.facebook.com/latest/insights/overview?asset_id=1601730413014963" target="_blank" rel="noreferrer">Facebook / Meta insights</a></li>
-          <li><a className="underline" href="https://www.instagram.com/accounts/insights/?timeframe=30" target="_blank" rel="noreferrer">Instagram professional account insights</a></li>
-          <li><a className="underline" href="https://search.google.com/search-console?resource_id=sc-domain%3Acode-sprint.com" target="_blank" rel="noreferrer">Google Search Console</a></li>
-          <li><Link className="underline" href="/admin/inbox">Support and waitlist inbox</Link></li>
-        </ul>
+        <h2 className="font-semibold">Support and Pro waitlist</h2>
+        <p className="my-2 text-xs text-muted-foreground">Open the existing restricted inbox to review user-submitted messages and waitlist entries.</p>
+        <Link className="underline text-sm" href="/admin/inbox">Support and waitlist inbox</Link>
       </section>
     </div>
   );
